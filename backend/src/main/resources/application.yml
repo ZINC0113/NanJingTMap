@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: nanjing-tourism
+  profiles:
+    active: prod            # MySQL — 关机前先确保 MySQL 服务已设为自动启动
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+# JWT 配置
+app:
+  jwt:
+    secret: ${JWT_SECRET:nanjing-tourism-dev-jwt-secret-not-for-production}
+    expiration-ms: 604800000   # 7 天
+
+# 高德 API（用于 POI 导入；地图 JS API Key 在前端 .env 配置）
+amap:
+  key: ${AMAP_KEY:}
+
+# 文件上传
+file:
+  upload-dir: ./uploads
+
+# 服务器
+server:
+  port: 8080
+
+---
+# ============ 开发环境：H2 嵌入式数据库 ============
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:h2:file:./data/nanjing-tourism;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_RECONNECT=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+# ============ 生产环境：MySQL ============
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/nanjing_tourism?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
